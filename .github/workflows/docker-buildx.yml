@@ -326,7 +326,7 @@ jobs:
         # hijacked in a March 2026 supply chain attack (75 of 76 tags
         # force-pushed to an infostealer), so we standardised on
         # SHA-pinned actions for any third-party security tooling.
-        uses: anchore/scan-action@27805bf3b4e84b4a5c980df22ed233c00390a439 # v7.4.2
+        uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
           image: drupal-test:${{ matrix.php_version }}-${{ matrix.variant }}
           severity-cutoff: high
