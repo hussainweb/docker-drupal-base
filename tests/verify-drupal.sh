@@ -19,6 +19,15 @@ else
     WEBROOT="/var/www/html"
 fi
 
+# Drush 15 (Drupal 12) adds its commands to Drupal's vendor/bin/dr and leaves
+# a vendor/bin/drush that always fails, so a working "drush --version" tells
+# the two command lines apart.
+if docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/drush --version >/dev/null 2>&1; then
+    CLI="drush"
+else
+    CLI="dr"
+fi
+
 # Wait a bit for services to stabilize
 sleep 3
 
@@ -85,8 +94,14 @@ else
     echo "--- Checking SQLite database permissions (via drush status) ---"
     # Get DB path from drush status JSON output
     # Format: "db-name": "/path/to/db.sqlite" or "db-name": "/path/to/db.sqlite",
-    DRUSH_JSON=$(docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush status --format=json" 2>/dev/null || echo "{}")
-    DB_PATH=$(echo "$DRUSH_JSON" | grep "\"db-name\"" | sed -E 's/.*"db-name": "([^"]+)".*/\1/')
+    if [ "$CLI" = "drush" ]; then
+        DRUSH_JSON=$(docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush status --format=json" 2>/dev/null || echo "{}")
+        DB_PATH=$(echo "$DRUSH_JSON" | grep "\"db-name\"" | sed -E 's/.*"db-name": "([^"]+)".*/\1/')
+    else
+        DRUSH_JSON=""
+        DB_PATH=$(docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/dr php:eval \
+            'echo \Drupal::database()->getConnectionOptions()["database"];' 2>/dev/null || echo "")
+    fi
 
     # Check if path is relative (doesn't start with /)
     if [[ "$DB_PATH" != /* ]]; then
@@ -124,7 +139,7 @@ else
     docker compose exec -T $SERVICE sh -c "ls -la ${WEBROOT}/web/sites/default/files/ 2>/dev/null | head -20" || true
     echo ""
     echo "--- Checking Drupal watchdog errors ---"
-    docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush watchdog:show --severity=Error --count=10 2>&1" || true
+    docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/${CLI} watchdog:show --severity=Error --count=10 2>&1" || true
     echo ""
     echo "--- Checking PHP modules loaded via web server ---"
     docker compose exec -T $SERVICE sh -c "echo '<?php header(\"Content-Type: text/plain\"); foreach (get_loaded_extensions() as \$ext) { echo \$ext . \"\\n\"; }' > ${WEBROOT}/web/check_modules.php" || true
@@ -164,9 +179,17 @@ fi
 
 # Test 5: Check status page via drush
 echo -n "Testing Drupal status via drush... "
-DRUSH_CHECK=$(docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush status --fields=bootstrap 2>&1" || echo "")
+if [ "$CLI" = "drush" ]; then
+    DRUSH_CHECK=$(docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush status --fields=bootstrap 2>&1" || echo "")
+    DRUSH_EXPECT="Successful"
+else
+    # "dr status" has no bootstrap field. The default theme comes from
+    # configuration, so it only shows on a working site.
+    DRUSH_CHECK=$(docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/dr status 2>&1 || echo "")
+    DRUSH_EXPECT="Default theme"
+fi
 
-if echo "$DRUSH_CHECK" | grep -q "Successful"; then
+if echo "$DRUSH_CHECK" | grep -q "$DRUSH_EXPECT"; then
     echo "✓ PASSED"
     ((TESTS_PASSED++))
 else
