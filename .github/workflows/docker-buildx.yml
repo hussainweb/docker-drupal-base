@@ -234,11 +234,13 @@ jobs:
         run: |
           chmod +x tests/install-drupal.sh
           # The script uses 'docker compose exec -T drupal', which matches our service name 'drupal'
-          if [ "${{ matrix.php_version }}" == "8.2" ]; then
-            ./tests/install-drupal.sh ${{ matrix.variant }} "^10"
-          else
-            ./tests/install-drupal.sh ${{ matrix.variant }} "^11"
-          fi
+          # Drupal 12 needs PHP 8.5 or later; Drupal 11 needs 8.3.
+          case "${{ matrix.php_version }}" in
+            8.2) constraint="^10" ;;
+            8.3|8.4) constraint="^11" ;;
+            *) constraint="^12" ;;
+          esac
+          ./tests/install-drupal.sh ${{ matrix.variant }} "$constraint"
 
       - name: Run Drupal verification tests
         run: |

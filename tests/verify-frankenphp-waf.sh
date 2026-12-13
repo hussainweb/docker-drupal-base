@@ -102,7 +102,7 @@ enabled)
     check "/index.php" 200 "$(status -L "$BASE_URL/index.php")"
     check "/index.php/user/login (PATH_INFO)" 200 "$(status "$BASE_URL/index.php/user/login")"
     check "/core/misc/drupal.js" 200 "$(status "$BASE_URL/core/misc/drupal.js")"
-    check "/core/themes/olivero/logo.svg" 200 "$(status "$BASE_URL/core/themes/olivero/logo.svg")"
+    check "/core/misc/feed.svg" 200 "$(status "$BASE_URL/core/misc/feed.svg")"
     check "/robots.txt" 200 "$(status "$BASE_URL/robots.txt")"
     check "/.well-known/x is not blocked by the WAF" 404 "$(status "$BASE_URL/.well-known/x")"
     # The front controllers are not blocked by the WAF (Drupal itself may

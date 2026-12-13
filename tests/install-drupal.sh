@@ -51,48 +51,82 @@ fi
 
 # Require Drush
 echo "Requiring Drush..."
+# Drupal 12 (also what an empty constraint installs) needs Drush 15, which is
+# only out as a release candidate, and Drush 15 in turn needs the unreleased
+# 4.x branch of chi-teck/drupal-code-generator for Symfony 8. Both constraints
+# pick the stable release once there is one; drop the stability flags then.
+# Drush 15 has no drush command: it adds its commands to Drupal's own
+# vendor/bin/dr, and vendor/bin/drush only prints a notice and exits 1.
+#
 # consolidation/robo 5.2.1-5.2.3 call Application::addCommand(), which only
 # exists in Symfony Console 7.4+, so Drush fails on Drupal 10 (Console 6.4).
 # 5.2.2 also ships merge-conflict markers. Drupal 11 is fine with 5.2.3. Fixed
 # upstream in consolidation/robo#1197 but not released; drop this cap once
 # robo 5.2.4 is out.
-ROBO=""
+DRUSH="drush/drush"
 case "$CONSTRAINT" in
-    ^10*) ROBO="consolidation/robo:<5.2.1" ;;
+    ""|^12*) DRUSH="drush/drush:^15@RC chi-teck/drupal-code-generator:^4@dev" ;;
+    ^10*) DRUSH="drush/drush consolidation/robo:<5.2.1" ;;
 esac
-# shellcheck disable=SC2086 # $ROBO is empty or a single word
-docker compose exec -T $SERVICE composer require drush/drush $ROBO --no-interaction
+# shellcheck disable=SC2086 # $DRUSH is a space-separated package list
+docker compose exec -T $SERVICE composer require $DRUSH --no-interaction
 
 # Set proper permissions
 echo "Setting up permissions..."
 docker compose exec -T $SERVICE sh -c "mkdir -p ${WEBROOT}/web/sites/default/files && chmod -R 777 ${WEBROOT}/web/sites/default/files"
 docker compose exec -T $SERVICE sh -c "chmod 777 ${WEBROOT}/web/sites/default"
 
-# Install Drupal using drush with SQLite database file
-echo "Installing Drupal using drush with SQLite..."
-docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush site:install minimal \
-    --db-url="sqlite://sites/default/files/.ht.sqlite" \
-    --site-name="Drupal Test Site" \
-    --account-name=admin \
-    --account-pass=admin \
-    --yes \
-    --no-interaction"
+# Drush 15 leaves a vendor/bin/drush that always fails, so a working
+# "drush --version" tells the two command lines apart.
+if docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/drush --version >/dev/null 2>&1; then
+    CLI="drush"
+else
+    CLI="dr"
+fi
+echo "Using vendor/bin/${CLI}"
+
+# Install Drupal with a SQLite database file
+echo "Installing Drupal with SQLite..."
+if [ "$CLI" = "drush" ]; then
+    docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/drush site:install minimal \
+        --db-url="sqlite://sites/default/files/.ht.sqlite" \
+        --site-name="Drupal Test Site" \
+        --account-name=admin \
+        --account-pass=admin \
+        --yes \
+        --no-interaction
+else
+    # "dr install" always uses SQLite, at sites/default/files/.sqlite, and
+    # names the account admin.
+    docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/dr install minimal \
+        --site-name="Drupal Test Site" \
+        --password=admin \
+        --no-interaction
+fi
 
 # Verify installation
 echo "Verifying Drupal installation..."
-DRUSH_STATUS=$(docker compose exec -T $SERVICE sh -c "cd ${WEBROOT} && vendor/bin/drush status --format=json" || echo "{}")
-
-echo "Drush status output:"
-echo "$DRUSH_STATUS"
-
-# Check if bootstrap was successful
-if echo "$DRUSH_STATUS" | grep -q "bootstrap"; then
-    echo "✓ Drupal installation completed successfully"
-
-    # Extract SQLite database path from drush status output
+if [ "$CLI" = "drush" ]; then
+    STATUS=$(docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/drush status --format=json || echo "{}")
     # Format: "db-name": "/path/to/db.sqlite" or "db-name": "/path/to/db.sqlite",
     # We use sed to extract the value inside quotes after "db-name":
-    DB_PATH=$(echo "$DRUSH_STATUS" | grep "\"db-name\"" | sed -E 's/.*"db-name": "([^"]+)".*/\1/')
+    DB_PATH=$(echo "$STATUS" | grep "\"db-name\"" | sed -E 's/.*"db-name": "([^"]+)".*/\1/')
+    BOOTSTRAP_PATTERN="bootstrap"
+else
+    # "dr status" has no JSON output and no bootstrap field. The default
+    # theme comes from configuration, so it only shows on a working site.
+    STATUS=$(docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/dr status || echo "")
+    DB_PATH=$(docker compose exec -T -w "$WEBROOT" $SERVICE vendor/bin/dr php:eval \
+        'echo \Drupal::database()->getConnectionOptions()["database"];' || echo "")
+    BOOTSTRAP_PATTERN="Default theme"
+fi
+
+echo "Status output:"
+echo "$STATUS"
+
+# Check if bootstrap was successful
+if echo "$STATUS" | grep -q "$BOOTSTRAP_PATTERN"; then
+    echo "✓ Drupal installation completed successfully"
 
     # Check if path is relative (doesn't start with /)
     if [[ "$DB_PATH" != /* ]]; then
