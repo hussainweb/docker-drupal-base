@@ -517,6 +517,20 @@ volumes:
 
 Caddy will automatically obtain and renew TLS certificates from Let's Encrypt.
 
+## Command-line tools
+
+Composer is installed in every image. The project's `vendor/bin` directory is on `PATH` (`/var/www/html/vendor/bin`, or `/app/vendor/bin` in the FrankenPHP images), so the tools your project installs with Composer run by name from any directory in the container:
+
+```bash
+docker compose exec <service> drush status
+docker compose exec <service> dr status
+```
+
+- `drush` comes from `drush/drush` in your project, in Drush versions before 15.
+- `dr` is Drupal's own command-line tool and comes with Drupal core from 11.4. Drush 15, the version for Drupal 12, has no `drush` command and adds its commands to `dr` instead.
+
+Neither tool is part of the image. They work by name when the Composer project root is mounted at `/var/www/html` (`/app` for FrankenPHP). If you mount the project somewhere else, add its `vendor/bin` to `PATH` yourself.
+
 ## Adding PHP extensions
 
 Every image ships [PIE](https://github.com/php/pie) at `/usr/local/bin/pie`, next to Composer. PIE is the PHP Foundation's installer for PECL extensions. The images already use it to install APCu, memcached, Redis and YAML.
