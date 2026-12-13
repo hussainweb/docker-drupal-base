@@ -17,7 +17,6 @@ Choose the image that best fits your needs. The Apache image is a good choice fo
 
 This image supports the following PHP versions:
 
-- PHP 8.2
 - PHP 8.3
 - PHP 8.4
 - PHP 8.5 (latest)
@@ -25,7 +24,7 @@ This image supports the following PHP versions:
 
 All PHP versions are available in all four variants, except PHP 8.6, which has no `apache-bookworm` image: its GD extension needs a newer libavif than Debian Bookworm ships. The `latest` tags stay on PHP 8.5 for now.
 
-**Drupal versions:** Drupal 12 needs PHP 8.5 or later and Drupal 11 needs PHP 8.3 or later. The images are tested with Drupal 11 on PHP 8.3 and later, with Drupal 12 as well on PHP 8.5 and later, and with Drupal 10 on PHP 8.2.
+**Drupal versions:** Drupal 12 needs PHP 8.5 or later and Drupal 11 needs PHP 8.3 or later. The images are tested with Drupal 11 on PHP 8.3 and later, and also with Drupal 12 on PHP 8.5 and later.
 
 **PHP 8.6 and pre-release extensions:** APCu, memcached, Redis and YAML have no release that supports PHP 8.6 yet. Until they do, the PHP 8.6 images build them from each project's development branch, pinned to a specific commit, so every build gets the same code. Each one switches back to its regular release as it ships. If you depend on these extensions in production, stay on PHP 8.5 until then.
 
@@ -37,9 +36,9 @@ All PHP versions are available in all four variants, except PHP 8.6, which has n
 - `php8.5-apache-trixie` - PHP 8.5 with Apache on Debian Trixie
 - `php8.5-apache-bookworm` - PHP 8.5 with Apache on Debian Bookworm
 - `php8.5-alpine`, `php8.5-fpm-alpine`, `latest-alpine` - PHP 8.5 FPM on Alpine Linux
-- `php8.4`, `php8.3`, `php8.2` - Older PHP versions with Apache on Debian Trixie
-- `php8.4-alpine`, `php8.3-alpine`, `php8.2-alpine` - Older PHP versions FPM on Alpine Linux
-- `php8.6-frankenphp-trixie`, `php8.5-frankenphp-trixie`, `php8.4-frankenphp-trixie`, `php8.3-frankenphp-trixie`, `php8.2-frankenphp-trixie` - FrankenPHP on Debian Trixie
+- `php8.4`, `php8.3` - Older PHP versions with Apache on Debian Trixie
+- `php8.4-alpine`, `php8.3-alpine` - Older PHP versions FPM on Alpine Linux
+- `php8.6-frankenphp-trixie`, `php8.5-frankenphp-trixie`, `php8.4-frankenphp-trixie`, `php8.3-frankenphp-trixie` - FrankenPHP on Debian Trixie
 
 All images support both `linux/amd64` and `linux/arm64` architectures.
 
@@ -49,13 +48,12 @@ Images are rebuilt only for PHP versions that still get security fixes from the 
 
 | PHP | Security support until |
 | --- | --- |
-| 8.2 | 2026-12-31 |
 | 8.3 | 2027-12-31 |
 | 8.4 | 2028-12-31 |
 | 8.5 | 2029-12-31 |
 | 8.6 | 2030-12-31 |
 
-**PHP 8.2 reaches end of life on 2026-12-31.** Move to PHP 8.3 or newer before then. The `php8.2*` tags will not be rebuilt after that date.
+**PHP 8.2 reached end of life on 2026-12-31** and is no longer built. The `php8.2*` tags stay on Docker Hub at their last build and get no further security updates; move to PHP 8.3 or newer.
 
 ## Usage
 
