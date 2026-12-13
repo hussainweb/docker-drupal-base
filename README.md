@@ -25,6 +25,8 @@ This image supports the following PHP versions:
 
 All PHP versions are available in all four variants, except PHP 8.6, which has no `apache-bookworm` image: its GD extension needs a newer libavif than Debian Bookworm ships. The `latest` tags stay on PHP 8.5 for now.
 
+**Drupal versions:** Drupal 12 needs PHP 8.5 or later and Drupal 11 needs PHP 8.3 or later. The images are tested with Drupal 12 on PHP 8.5 and 8.6, Drupal 11 on PHP 8.3 and 8.4, and Drupal 10 on PHP 8.2.
+
 **PHP 8.6 and pre-release extensions:** APCu, memcached, Redis and YAML have no release that supports PHP 8.6 yet. Until they do, the PHP 8.6 images build them from each project's development branch, pinned to a specific commit, so every build gets the same code. Each one switches back to its regular release as it ships. If you depend on these extensions in production, stay on PHP 8.5 until then.
 
 ### Available Tags

@@ -51,17 +51,23 @@ fi
 
 # Require Drush
 echo "Requiring Drush..."
+# Drupal 12 (also what an empty constraint installs) needs Drush 15, which is
+# only out as a release candidate, and Drush 15 in turn needs the unreleased
+# 4.x branch of chi-teck/drupal-code-generator for Symfony 8. Both constraints
+# pick the stable release once there is one; drop the stability flags then.
+#
 # consolidation/robo 5.2.1-5.2.3 call Application::addCommand(), which only
 # exists in Symfony Console 7.4+, so Drush fails on Drupal 10 (Console 6.4).
 # 5.2.2 also ships merge-conflict markers. Drupal 11 is fine with 5.2.3. Fixed
 # upstream in consolidation/robo#1197 but not released; drop this cap once
 # robo 5.2.4 is out.
-ROBO=""
+DRUSH="drush/drush"
 case "$CONSTRAINT" in
-    ^10*) ROBO="consolidation/robo:<5.2.1" ;;
+    ""|^12*) DRUSH="drush/drush:^15@RC chi-teck/drupal-code-generator:^4@dev" ;;
+    ^10*) DRUSH="drush/drush consolidation/robo:<5.2.1" ;;
 esac
-# shellcheck disable=SC2086 # $ROBO is empty or a single word
-docker compose exec -T $SERVICE composer require drush/drush $ROBO --no-interaction
+# shellcheck disable=SC2086 # $DRUSH is a space-separated package list
+docker compose exec -T $SERVICE composer require $DRUSH --no-interaction
 
 # Set proper permissions
 echo "Setting up permissions..."
