@@ -28,7 +28,7 @@ Local checks that are cheap and fine: `docker buildx build --check`, `hadolint`,
 
 ## The downstream test repo
 
-`hussainweb/test-docker-drupal-base` runs weekly and on its own pushes. It pulls the **published** images from Docker Hub (for example `hussainweb/drupal-base:php8.5-frankenphp-trixie`) and installs Drupal 11 and Drupal CMS 2 on apache-trixie, fpm-alpine and frankenphp-trixie (PHP 8.5, amd64 and arm64).
+`hussainweb/test-docker-drupal-base` runs weekly and on its own pushes. It pulls the **published** images from Docker Hub (for example `hussainweb/drupal-base:php8.5-frankenphp-trixie`) and installs Drupal 11, Drupal 12 and Drupal CMS 2 on apache-trixie, fpm-alpine and frankenphp-trixie (PHP 8.5, amd64 and arm64).
 
 - It cannot test an unmerged change, because the image it uses only exists after merge.
 - Its install and verify scripts are a copy of the ones in this repo, so it adds no coverage for image features. What it adds is real-world Drupal codebases (Drupal CMS 2, full-stack composer create-project on the host) against the published tags.
