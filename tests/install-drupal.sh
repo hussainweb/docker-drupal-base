@@ -57,16 +57,9 @@ echo "Requiring Drush..."
 # pick the stable release once there is one; drop the stability flags then.
 # Drush 15 has no drush command: it adds its commands to Drupal's own
 # vendor/bin/dr, and vendor/bin/drush only prints a notice and exits 1.
-#
-# consolidation/robo 5.2.1-5.2.3 call Application::addCommand(), which only
-# exists in Symfony Console 7.4+, so Drush fails on Drupal 10 (Console 6.4).
-# 5.2.2 also ships merge-conflict markers. Drupal 11 is fine with 5.2.3. Fixed
-# upstream in consolidation/robo#1197 but not released; drop this cap once
-# robo 5.2.4 is out.
 DRUSH="drush/drush"
 case "$CONSTRAINT" in
     ""|^12*) DRUSH="drush/drush:^15@RC chi-teck/drupal-code-generator:^4@dev" ;;
-    ^10*) DRUSH="drush/drush consolidation/robo:<5.2.1" ;;
 esac
 # shellcheck disable=SC2086 # $DRUSH is a space-separated package list
 docker compose exec -T $SERVICE composer require $DRUSH --no-interaction
