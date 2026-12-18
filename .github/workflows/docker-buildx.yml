@@ -122,9 +122,10 @@ jobs:
           # 8.6 has no Bookworm image. Use apache-trixie.
           - php_version: "8.6"
             variant: apache-bookworm
-        # No PHP 8.6 release of these extensions yet, so 8.6 builds them from
-        # their development branches, pinned to a commit (the same approach
-        # FrankenPHP 1.14.0 takes for its static binaries). Swap each one back
+        # No stable PHP 8.6 release of these extensions yet, so 8.6 builds
+        # them from their development branches, pinned to a commit (the same
+        # approach FrankenPHP 1.14.0 takes for its static binaries), or from a
+        # release candidate where one exists (phpredis). Swap each one back
         # to its plain package name as it releases, and drop this include
         # once all four have. Tracked in #69.
         include:
@@ -132,7 +133,7 @@ jobs:
             pie_packages: >-
               apcu/apcu:dev-master#fb2c942552a3f5dab7f4dea4afb5cf0831222c57
               php-memcached/php-memcached:dev-master#f9c47538335df2040a0c2fc2a838ca65e59084fa
-              phpredis/phpredis:dev-develop#a6ce1e60b3e81ce3b25174aa5aaefd5590dc64fd
+              phpredis/phpredis:6.4.0RC3
               pecl/yaml:dev-php7#a77fb491dd4614290db8e56e87bd3b03b3e8fd01
     steps:
       - name: Checkout

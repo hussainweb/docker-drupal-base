@@ -27,7 +27,7 @@ All PHP versions are available in all four variants, except PHP 8.6, which has n
 
 **Drupal versions:** Drupal 12 needs PHP 8.5 or later and Drupal 11 needs PHP 8.3 or later. The images are tested with Drupal 11 on PHP 8.3 and later, with Drupal 12 as well on PHP 8.5 and later, and with Drupal 10 on PHP 8.2.
 
-**PHP 8.6 and pre-release extensions:** APCu, memcached, Redis and YAML have no release that supports PHP 8.6 yet. Until they do, the PHP 8.6 images build them from each project's development branch, pinned to a specific commit, so every build gets the same code. Each one switches back to its regular release as it ships. If you depend on these extensions in production, stay on PHP 8.5 until then.
+**PHP 8.6 and pre-release extensions:** APCu, memcached, Redis and YAML have no stable release that supports PHP 8.6 yet. Until they do, the PHP 8.6 images build Redis from its latest release candidate (currently 6.4.0RC3), and the others from each project's development branch, pinned to a specific commit, so every build gets the same code. Each one switches back to its regular release as it ships. If you depend on these extensions in production, stay on PHP 8.5 until then.
 
 ### Available Tags
 
