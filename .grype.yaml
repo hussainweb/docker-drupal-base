@@ -1,7 +1,18 @@
 # Configuration for Grype vulnerability scanner (anchore/scan-action)
 # https://github.com/anchore/grype
 
-# No ignores. The FrankenPHP binary is built in this repo, so there are no
-# upstream-only Go dependency findings to suppress. Add an entry here only with
-# a reason and a link to the tracking issue.
-ignore: []
+# The FrankenPHP binary is built in this repo, so there are no upstream-only
+# Go dependency findings to suppress. Add an entry here only with a reason and
+# a link to the tracking issue.
+ignore:
+  # Temporary, tracked in #90. Alpine 3.25's aarch64 mirror lags x86_64 and
+  # still ships the vulnerable sqlite and busybox, so fpm-alpine arm64 can't
+  # pick up the fixes and every publish was blocked. amd64 already has the
+  # fixed packages. Remove both once aarch64 has sqlite >= 3.54.1-r1 and
+  # busybox >= 1.38.0-r10.
+  - vulnerability: CVE-2026-119586
+    package:
+      type: apk
+  - vulnerability: CVE-2026-38753
+    package:
+      type: apk
