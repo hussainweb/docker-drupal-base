@@ -7,7 +7,7 @@ set -ex
 export DOCKER_BUILDKIT=1
 
 # Keep in sync with the PHP 8.6 pie_packages in .github/workflows/docker-buildx.yml.
-PIE_PACKAGES_PHP86="apcu/apcu:dev-master#fb2c942552a3f5dab7f4dea4afb5cf0831222c57 php-memcached/php-memcached:dev-master#0b52d3657140750fa0eddd20cdbfc6edc8fbdadd phpredis/phpredis:dev-develop#a6ce1e60b3e81ce3b25174aa5aaefd5590dc64fd pecl/yaml:dev-php7#a7a3b8680b8fbf0895fd63371a0ffc1305b1a5b8"
+PIE_PACKAGES_PHP86="apcu/apcu:dev-master#fb2c942552a3f5dab7f4dea4afb5cf0831222c57 php-memcached/php-memcached:dev-master#f9c47538335df2040a0c2fc2a838ca65e59084fa phpredis/phpredis:dev-develop#a6ce1e60b3e81ce3b25174aa5aaefd5590dc64fd pecl/yaml:dev-php7#a77fb491dd4614290db8e56e87bd3b03b3e8fd01"
 
 docker pull php:8.2-apache-bookworm
 docker pull php:8.3-apache-bookworm
