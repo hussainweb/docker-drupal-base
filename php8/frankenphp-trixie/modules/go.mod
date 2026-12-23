@@ -3,7 +3,7 @@ module github.com/hussainweb/docker-drupal-base/php8/frankenphp-trixie/modules
 go 1.27.3
 
 require (
-	github.com/corazawaf/coraza-caddy/v2 v2.7.0
+	github.com/corazawaf/coraza-caddy/v2 v2.7.1
 	github.com/dunglas/caddy-cbrotli v1.0.1
 	github.com/dunglas/frankenphp/caddy v1.14.1
 	github.com/dunglas/mercure/caddy v1.1.7
@@ -44,10 +44,10 @@ require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/chzyer/readline v1.5.1 // indirect
 	github.com/cloudflare/circl v1.6.5 // indirect
-	github.com/corazawaf/coraza-coreruleset/coraza/v3 v3.8.1 // indirect
-	github.com/corazawaf/coraza-coreruleset/crs/v4 v4.30.0 // indirect
-	github.com/corazawaf/coraza/v3 v3.8.1 // indirect
-	github.com/corazawaf/libinjection-go v0.3.3 // indirect
+	github.com/corazawaf/coraza-coreruleset/coraza/v3 v3.8.2 // indirect
+	github.com/corazawaf/coraza-coreruleset/crs/v4 v4.31.0 // indirect
+	github.com/corazawaf/coraza/v3 v3.8.2 // indirect
+	github.com/corazawaf/libinjection-go v0.3.7 // indirect
 	github.com/coreos/go-oidc/v3 v3.21.0 // indirect
 	github.com/cpuguy83/go-md2man/v2 v2.0.7 // indirect
 	github.com/dgraph-io/badger v1.6.2 // indirect
